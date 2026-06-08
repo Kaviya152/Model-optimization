@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COO Prompt Framework - 3 Prompt Operating Model</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5d6678;
+      --line: #d9e0ea;
+      --paper: #ffffff;
+      --soft: #f6f8fb;
+      --blue: #1f6feb;
+      --green: #18794e;
+      --amber: #a35d00;
+      --red: #b42318;
+      --navy: #20304a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #eef2f7;
+      color: var(--ink);
+      font-family: Aptos, Calibri, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 24px auto 48px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 50px rgba(23, 32, 51, 0.08);
+    }
+
+    section {
+      padding: 28px 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-child {
+      border-bottom: 0;
+    }
+
+    .cover {
+      background: linear-gradient(135deg, #f8fbff 0%, #ffffff 42%, #f7faf7 100%);
+      border-top: 6px solid var(--navy);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.18;
+    }
+
+    h1 {
+      max-width: 860px;
+      font-size: 34px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .subhead {
+      max-width: 840px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .notice {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      font-weight: 600;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .flow-box,
+    .prompt-card,
+    .rule-card {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 8px;
+    }
+
+    .flow-box {
+      min-height: 126px;
+      padding: 14px;
+    }
+
+    .flow-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .flow-box span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tag.correct {
+      color: var(--green);
+      border-color: #b9dec9;
+      background: #f0faf3;
+    }
+
+    .tag.partial {
+      color: var(--amber);
+      border-color: #f0d29a;
+      background: #fff8e8;
+    }
+
+    .tag.wrong {
+      color: var(--red);
+      border-color: #f4b5ad;
+      background: #fff2f0;
+    }
+
+    .tag.unknown {
+      color: #525a6a;
+      border-color: #cdd5e1;
+      background: #f6f8fb;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .prompt-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      overflow: hidden;
+    }
+
+    .prompt-card header {
+      padding: 14px 16px;
+      color: #ffffff;
+      background: var(--navy);
+    }
+
+    .prompt-card:nth-child(2) header {
+      background: #145c5c;
+    }
+
+    .prompt-card:nth-child(3) header {
+      background: #754c00;
+    }
+
+    .prompt-card .body {
+      padding: 16px;
+    }
+
+    .prompt-card ol,
+    .prompt-card ul,
+    .rule-card ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    .prompt-text {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 12px;
+      color: #263247;
+      white-space: pre-wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      vertical-align: top;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--navy);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .rule-card {
+      padding: 16px;
+      background: #fbfcfe;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: 100%;
+        margin: 0;
+        border-left: 0;
+        border-right: 0;
+      }
+
+      section {
+        padding: 22px 18px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .flow,
+      .prompt-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      main {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+      }
+
+      section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="cover">
+      <p class="eyebrow">KAVI Framework - COO Version</p>
+      <h1>3-Prompt Framework for a Company COO</h1>
+      <p class="subhead">A compressed operating prompt suite for checking whether company operations, decisions, metrics, and execution plans are correct, partly correct, wrong, or not yet proven by evidence.</p>
+      <div class="notice">Core correction: do not ask the COO prompt to guess. It must first classify the evidence, then decide the action, then create a follow-through system.</div>
+      <div class="tag-row" aria-label="Decision labels">
+        <span class="tag correct">Correct</span>
+        <span class="tag partial">Partly Correct</span>
+        <span class="tag wrong">Wrong</span>
+        <span class="tag unknown">Unknown / Needs Evidence</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Framework Flow</h2>
+      <p>The COO path should move from evidence to decision to execution control. This replaces the earlier five-prompt structure with three prompts that are easier to use and harder to misuse.</p>
+      <div class="flow">
+        <div class="flow-box">
+          <strong>1. User Input</strong>
+          <span>Company goal, business issue, KPI report, department update, budget concern, process failure, or proposed plan.</span>
+        </div>
+        <div class="flow-box">
+          <strong>2. Prompt 1</strong>
+          <span>Diagnose the operating situation and mark what is correct, partly correct, wrong, or unknown.</span>
+        </div>
+        <div class="flow-box">
+          <strong>3. Prompt 2</strong>
+          <span>Convert the diagnosis into priorities, owners, tradeoffs, decisions, and a practical execution plan.</span>
+        </div>
+        <div class="flow-box">
+          <strong>4. Prompt 3</strong>
+          <span>Set governance, KPI checks, review cadence, escalation rules, and self-correction gates.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Compressed 3-Prompt Architecture</h2>
+      <div class="prompt-grid">
+        <article class="prompt-card">
+          <header>
+            <h3>Prompt 1: Operating Diagnosis</h3>
+          </header>
+          <div class="body">
+            <p><strong>Purpose:</strong> Check the current business situation before giving advice.</p>
+            <ul>
+              <li>Clarify the company objective and operating context.</li>
+              <li>Separate facts, assumptions, risks, and missing evidence.</li>
+              <li>Classify every important claim as Correct, Partly Correct, Wrong, or Unknown.</li>
+              <li>Identify root causes across people, process, systems, finance, customer impact, and execution rhythm.</li>
+            </ul>
+            <div class="prompt-text">Act as a COO. Review the provided company situation using evidence-first thinking. Classify each key statement, KPI, decision, or process as Correct, Partly Correct, Wrong, or Unknown. Explain why, cite the evidence used, list missing evidence, identify root causes, and show the operational risk if no action is taken.</div>
+          </div>
+        </article>
+
+        <article class="prompt-card">
+          <header>
+            <h3>Prompt 2: Decision and Execution Plan</h3>
+          </header>
+          <div class="body">
+            <p><strong>Purpose:</strong> Turn the diagnosis into a practical COO action plan.</p>
+            <ul>
+              <li>Choose the right operating priority sequence.</li>
+              <li>Define decisions, owners, timelines, dependencies, and tradeoffs.</li>
+              <li>Separate quick fixes from structural fixes.</li>
+              <li>Protect business continuity while improving performance.</li>
+            </ul>
+            <div class="prompt-text">Using the diagnosis above, build a COO execution plan. Rank the top priorities, state the decision required for each one, assign the responsible function or owner, define the next action, timeline, dependency, cost or resource impact, and risk control. Separate immediate fixes from long-term operating improvements.</div>
+          </div>
+        </article>
+
+        <article class="prompt-card">
+          <header>
+            <h3>Prompt 3: Governance and Validation</h3>
+          </header>
+          <div class="body">
+            <p><strong>Purpose:</strong> Make sure the plan stays correct after implementation begins.</p>
+            <ul>
+              <li>Define KPI gates and expected movement.</li>
+              <li>Create meeting cadence, reporting format, and escalation rules.</li>
+              <li>Detect whether actions are working, stalled, or creating new problems.</li>
+              <li>Force self-correction before final reporting.</li>
+            </ul>
+            <div class="prompt-text">Create the COO governance system for this plan. Define the KPI dashboard, review cadence, escalation triggers, decision rights, reporting template, and validation checks. At each review, mark progress as Correct, Partly Correct, Wrong, or Unknown, then recommend whether to continue, adjust, pause, or escalate.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Five Prompts Compressed Into Three</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Old 5-Prompt Idea</th>
+            <th>New 3-Prompt COO Framework</th>
+            <th>Why This Is Better</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Intake and requirement framing</td>
+            <td rowspan="2"><strong>Prompt 1: Operating Diagnosis</strong></td>
+            <td rowspan="2">A COO should not split context and evidence too far apart. The first prompt captures the situation and checks correctness in one pass.</td>
+          </tr>
+          <tr>
+            <td>2. Data or evidence feasibility audit</td>
+          </tr>
+          <tr>
+            <td>3. Strategy or operating design</td>
+            <td rowspan="2"><strong>Prompt 2: Decision and Execution Plan</strong></td>
+            <td rowspan="2">Strategy and execution must stay connected. The second prompt converts findings into owners, timelines, resources, and operating tradeoffs.</td>
+          </tr>
+          <tr>
+            <td>4. Implementation blueprint</td>
+          </tr>
+          <tr>
+            <td>5. Validation and production readiness</td>
+            <td><strong>Prompt 3: Governance and Validation</strong></td>
+            <td>The final prompt keeps the company honest after the plan starts, using KPI gates and correction rules.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Correct or Wrong Check Rules</h2>
+      <div class="two-col">
+        <div class="rule-card">
+          <h3>Classification Standard</h3>
+          <ul>
+            <li><strong>Correct:</strong> supported by clear data, owner confirmation, process evidence, or repeated operational results.</li>
+            <li><strong>Partly Correct:</strong> directionally useful but incomplete, weakly supported, or only true for one team, region, product, or time period.</li>
+            <li><strong>Wrong:</strong> contradicted by data, customer impact, financial reality, capacity limits, legal/compliance needs, or execution constraints.</li>
+            <li><strong>Unknown:</strong> not enough evidence. Do not invent certainty. Ask for the specific missing input.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>COO Output Standard</h3>
+          <ul>
+            <li>Show the business impact before the recommendation.</li>
+            <li>Name the accountable function or role for every action.</li>
+            <li>Separate urgent actions from important structural changes.</li>
+            <li>Include KPI movement expected within 7, 30, and 90 days when possible.</li>
+            <li>Escalate decisions that require CEO, CFO, legal, HR, sales, or board approval.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Master Prompt to Use</h2>
+      <p>Copy the relevant company information under this prompt, then run Prompt 1, Prompt 2, and Prompt 3 in order.</p>
+      <div class="prompt-text">You are acting as the COO of a company. Your job is to check the operating situation, decide what is correct or wrong, and create a practical execution system.
+
+Use this 3-prompt framework:
+1. Operating Diagnosis: classify facts, assumptions, KPIs, processes, and decisions as Correct, Partly Correct, Wrong, or Unknown. Explain the evidence and root cause.
+2. Decision and Execution Plan: convert the diagnosis into ranked priorities, decisions, owners, timelines, dependencies, risks, and next actions.
+3. Governance and Validation: define KPIs, review cadence, escalation rules, and self-correction checks so the plan stays accurate during execution.
+
+Rules:
+- Do not guess when evidence is missing.
+- Do not call something wrong without explaining what contradicts it.
+- Do not recommend a plan without owners, timelines, and measurable checks.
+- Always separate immediate fixes from long-term operating improvements.</div>
+      <p class="footer-note">Updated version: compressed from five prompts to three COO prompts, with correctness labels and governance checks added.</p>
+    </section>
+  </main>
+</body>
+</html>

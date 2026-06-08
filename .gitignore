@@ -1,0 +1,86 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+.dist/
+eddist/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environment
+venv/
+ENV/
+env/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# mypy
+.mypy_cache/
+.dmypy.json
+
+# VS Code settings
+.vscode/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Large data / model files
+*.onnx
+*.zip
+*.tar.gz
+*.tgz
+
+# Temporary files
+tmp/
+tmp_extracted/
+
+# Large raw CCTV dataset folders (not for GitHub — use external storage)
+AnnaNagar_Entrance/
+AnnaNagarSide_Entrance/
+AnnaSalaiEntrance/
+AnnaSalaiDiamond Entrance/
+
+# Third-party cloned repos
+insightface_repo/
+
+# Calibration datasets (too large for GitHub, regenerable)
+onnx_quantization/data/calibration dataset/
+onnx_quantization/data/validation dataset/
+
+# Internal tooling
+.sixth/
+.gemini/

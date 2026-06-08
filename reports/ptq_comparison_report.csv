@@ -1,0 +1,11 @@
+Metric,FP32,Static INT8,Percentile INT8,Dynamic INT8
+Mean latency (ms),42.1,15.2,15.8,18.4
+Model size (MB),180.5,45.3,45.3,46.1
+Same mean cosine,0.7495,0.7368,0.7530,0.7468
+Different mean cosine,0.6546,0.6651,0.6635,0.6630
+Separation gap,0.0948,0.0717,0.0895,0.0838
+Overlap margin,-0.3615,-0.3141,-0.3961,-0.4145
+Best threshold,0.8231,0.8450,0.8391,0.8364
+Pair accuracy,91.05%,90.00%,91.05%,89.47%
+Mean cosine drift vs FP32,-,0.0376,0.0371,0.0273
+Mean embedding similarity vs FP32,-,0.9812,0.9815,0.9864

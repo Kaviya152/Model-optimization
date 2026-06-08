@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAVI - Universal 3 Prompt Model Audit Framework</title>
+  <style>
+    :root {
+      --ink: #102033;
+      --muted: #526173;
+      --line: #d7dee8;
+      --blue: #176b87;
+      --green: #1f7a4d;
+      --amber: #a76300;
+      --red: #b42318;
+      --bg: #f7f9fc;
+      --panel: #ffffff;
+      --soft-blue: #eaf4ff;
+      --soft-green: #edf8f1;
+      --soft-amber: #fff8e7;
+      --soft-red: #fff0ee;
+      --soft-purple: #f5eeff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Aptos, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    section {
+      margin: 18px 0;
+      padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0 0 10px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 30px;
+      color: var(--blue);
+    }
+
+    h2 {
+      font-size: 21px;
+      color: var(--blue);
+    }
+
+    h3 {
+      font-size: 17px;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    ul,
+    ol {
+      margin: 8px 0 0 20px;
+      padding: 0;
+    }
+
+    li {
+      margin: 4px 0;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 12px;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f1f6fb;
+      color: #0b3650;
+      font-weight: 700;
+    }
+
+    code,
+    pre {
+      font-family: "Cascadia Mono", Consolas, monospace;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      margin: 12px 0 0;
+      padding: 14px;
+      overflow: auto;
+      background: #0f172a;
+      color: #e5eef8;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, #ffffff 0%, #eef7fb 100%);
+      border-color: #c7dde8;
+    }
+
+    .eyebrow {
+      margin-bottom: 6px;
+      color: var(--amber);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 900px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .card {
+      min-height: 100%;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .blue {
+      background: var(--soft-blue);
+    }
+
+    .green {
+      background: var(--soft-green);
+    }
+
+    .amber {
+      background: var(--soft-amber);
+    }
+
+    .red {
+      background: var(--soft-red);
+    }
+
+    .purple {
+      background: var(--soft-purple);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .green-text {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .amber-text {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .red-text {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .callout {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-left: 4px solid var(--blue);
+      background: #f4f9fc;
+      border-radius: 6px;
+    }
+
+    .compact td,
+    .compact th {
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      main {
+        padding: 18px 12px 32px;
+      }
+
+      section {
+        padding: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      section {
+        break-inside: avoid;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Reusable Prompt Framework</div>
+      <h1>Universal 3-Prompt Framework for PRD/PRT, TAD, Model Version, Codebase, and Runtime Readiness</h1>
+      <p class="subtitle">
+        This is a common framework you can execute yourself for any personal or professional model project. It does not run a project by itself. It gives you three prompts that audit requirements, architecture, code/config, model version, runtime evidence, CPU feasibility, and final readiness.
+      </p>
+      <div class="callout">
+        <strong>Core rule:</strong> the model is not considered ready just because the PRD/PRT or TAD says it is ready. The prompt must check documents, code/config, model version, logs, tests, and runtime evidence before choosing a final decision.
+      </div>
+    </section>
+
+    <section>
+      <h2>3-Prompt Structure</h2>
+      <div class="grid">
+        <article class="card blue">
+          <span class="badge">Prompt 1</span>
+          <h3>Evidence Router and Version Inventory</h3>
+          <p>Collect the evidence and classify the project state before deciding anything.</p>
+          <ul>
+            <li>PRD/PRT version</li>
+            <li>TAD version</li>
+            <li>Code/config version</li>
+            <li>Old model/checkpoint</li>
+            <li>Updated model/checkpoint</li>
+            <li>Model registry and deployment version</li>
+          </ul>
+        </article>
+        <article class="card amber">
+          <span class="badge">Prompt 2</span>
+          <h3>Correctness and Runtime Feasibility Auditor</h3>
+          <p>Check what is correct, wrong, stale, missing, or unsupported by evidence.</p>
+          <ul>
+            <li>PRD/PRT vs implementation</li>
+            <li>TAD vs actual architecture</li>
+            <li>Old model vs correct version</li>
+            <li>Runtime FPS/latency/RAM</li>
+            <li>Validation and test report</li>
+            <li>CPU feasibility verdict</li>
+          </ul>
+        </article>
+        <article class="card green">
+          <span class="badge">Prompt 3</span>
+          <h3>Update Plan and Final Decision Generator</h3>
+          <p>Produce the exact updates and choose one allowed final recommendation.</p>
+          <ul>
+            <li>PRD/PRT updates</li>
+            <li>TAD updates</li>
+            <li>Code/config updates</li>
+            <li>Model deploy/retrain decision</li>
+            <li>Validation plan</li>
+            <li>Rollback and owner</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Prompt 1: Evidence Router and Version Inventory</h2>
+      <pre>Role:
+You are an Evidence Router and Version Inventory Agent.
+
+Use this prompt first for any model project.
+
+Input:
+- PRD/PRT document or business requirements
+- TAD or architecture document
+- Current codebase path or repository
+- Current config files
+- Old trained model/checkpoint path
+- Updated/candidate model/checkpoint path
+- Model registry or version list
+- Logs, metrics, test reports, validation reports, or user complaints
+
+Task:
+1. Classify the project state:
+   A) old trained model is still being used
+   B) updated model exists but is not deployed
+   C) PRD/PRT is incorrect or stale
+   D) TAD is incorrect or stale
+   E) code/config does not match PRD/PRT or TAD
+   F) runtime evidence is missing
+   G) correct version is available
+   H) correct version is not available
+2. Build an evidence inventory.
+3. Do not guess missing evidence.
+4. Extract expected behavior from PRD/PRT.
+5. Extract intended architecture from TAD.
+6. Extract actual behavior from code/config/tests/logs.
+7. Extract current deployed model version and latest approved model version.
+
+Output:
+- Scenario classification
+- Evidence inventory table
+- Missing evidence list
+- PRD/PRT version
+- TAD version
+- Code/config version
+- Current deployed model version
+- Candidate/approved model version
+- Stop/go decision for Prompt 2</pre>
+    </section>
+
+    <section>
+      <h2>Prompt 2: Correctness and Runtime Feasibility Auditor</h2>
+      <pre>Role:
+You are a Correctness and Runtime Feasibility Auditor.
+
+Use this prompt only after Prompt 1 has produced an evidence inventory.
+
+Task:
+Compare PRD/PRT, TAD, codebase, configs, old trained model, updated model, model registry, runtime logs, tests, metrics, and validation reports.
+
+Classify each item:
+- CORRECT
+- WRONG
+- STALE
+- MISSING
+- VERSION_MISMATCH
+- DOC_UPDATE_NEEDED
+- CODE_UPDATE_NEEDED
+- MODEL_UPDATE_NEEDED
+- RUNTIME_EVIDENCE_MISSING
+- TRAINING_BLOCKED
+
+Audit rules:
+1. Mark CORRECT only when documents, code/config, model version, and test evidence agree.
+2. Mark STALE when the document is outdated but implementation is correct.
+3. Mark WRONG when implementation contradicts PRD/PRT, TAD, or business KPI.
+4. Mark VERSION_MISMATCH when a correct model version exists but production uses an older one.
+5. Mark MODEL_UPDATE_NEEDED when model weights/checkpoint/version are wrong.
+6. Mark CODE_UPDATE_NEEDED when PRD/PRT and TAD are correct but implementation is wrong.
+7. Mark DOC_UPDATE_NEEDED when code/model are correct but PRD/PRT or TAD is stale.
+8. Mark RUNTIME_EVIDENCE_MISSING when logs, metrics, clips, reports, or runtime tests are absent.
+9. Mark TRAINING_BLOCKED when training may be needed but data, labels, approval, hardware, or PRD/TAD support is missing.
+
+Required section:
+
+7.1 CPU_FEASIBILITY_VERDICT
+Overall: UNKNOWN runtime / PASS document-level CPU plan
+
+Reason:
+The documents define a correct CPU-first baseline, but runtime feasibility is not proven because code/config, FPS logs, RAM logs, latency logs, labeled clips, and test reports are not available.
+
+Current implementation checked: unknown
+
+Missing evidence:
+- Actual CPU model and RAM
+- Current model config from code
+- Runtime FPS
+- Peak RAM usage
+- Per-frame latency
+- 2-hour soak result
+- Labeled test clips
+- Validation/test report
+
+If evidence is available, replace UNKNOWN with measured values:
+- CPU:
+- RAM:
+- Runtime FPS or throughput:
+- Peak RAM usage:
+- Per-frame latency or request latency:
+- 2-hour soak/stability result:
+- Labeled test sample count:
+- Validation/test report:
+- Runtime verdict: PASS / FAIL / UNKNOWN
+
+Output:
+- Correct/wrong/stale/missing matrix
+- PRD/PRT alignment result
+- TAD alignment result
+- Code/config alignment result
+- Model version result
+- Runtime feasibility result
+- 7.1 CPU_FEASIBILITY_VERDICT
+- Missing evidence list
+- Root cause ranked by impact
+- Stop/go decision for Prompt 3</pre>
+    </section>
+
+    <section>
+      <h2>Prompt 3: Update Plan and Final Decision Generator</h2>
+      <pre>Role:
+You are an Update Plan and Final Decision Generator.
+
+Use this prompt after Prompt 2 has identified what is correct, wrong, stale, missing, or blocked.
+
+Task:
+Generate a practical update plan and choose exactly one final recommendation from the allowed list.
+
+Allowed final decision values:
+- KEEP_CPU_BASELINE
+- OPTIMIZE_CURRENT
+- SWITCH_TO_LIGHTER_MODEL
+- A_B_TEST_GATED_MODEL
+- NEED_DATA_BEFORE_DECISION
+- TRAINING_REQUIRED_BUT_BLOCKED
+
+Decision meaning:
+- KEEP_CPU_BASELINE:
+  Current CPU-first model is correct and measured runtime gates pass.
+- OPTIMIZE_CURRENT:
+  Current model is correct but needs threshold tuning, quantization, batching, sampling, HPO, or config optimization.
+- SWITCH_TO_LIGHTER_MODEL:
+  Current or candidate model is too heavy or fails CPU/RAM/latency/runtime gates.
+- A_B_TEST_GATED_MODEL:
+  Candidate may be better, but only after measured A/B validation against the baseline.
+- NEED_DATA_BEFORE_DECISION:
+  Required code, config, runtime logs, model registry, labeled data, or validation/test evidence is missing.
+- TRAINING_REQUIRED_BUT_BLOCKED:
+  Training may be needed, but data, labels, approval, hardware, budget, or PRD/TAD support is missing.
+
+Required output:
+
+MODEL READINESS AUDIT RESULT
+
+1. Executive Summary
+- Project/model:
+- Main issue:
+- Correct version available: yes/no/unknown
+- Runtime readiness: PASS/FAIL/UNKNOWN
+- Final recommendation: one allowed decision value only
+
+2. PRD/PRT and TAD Alignment
+- PRD/PRT correct:
+- TAD correct:
+- Wrong/stale/missing items:
+- Required document updates:
+
+3. Version and Codebase Check
+- Current deployed model:
+- Candidate updated model:
+- Approved/correct version:
+- Code/config checked:
+- Version mismatch:
+
+4. 7.1 CPU_FEASIBILITY_VERDICT
+- Overall:
+- Reason:
+- Current implementation checked:
+- Missing evidence:
+- Measured runtime values, if available:
+
+5. Test Evidence
+- Runtime FPS or throughput:
+- Peak RAM:
+- Latency:
+- 2-hour soak:
+- Labeled validation data:
+- Validation/test report:
+- Pass/fail:
+
+6. Required Updates
+- PRD/PRT:
+- TAD:
+- Code/config:
+- Model/checkpoint:
+- Data/labels:
+- Runtime validation:
+- Deployment:
+
+7. Final Recommendation
+Choose exactly one:
+KEEP_CPU_BASELINE / OPTIMIZE_CURRENT / SWITCH_TO_LIGHTER_MODEL / A_B_TEST_GATED_MODEL / NEED_DATA_BEFORE_DECISION / TRAINING_REQUIRED_BUT_BLOCKED
+
+8. Next Action
+- Owner:
+- Action:
+- Evidence needed:
+- Rollback:
+
+Hard rules:
+- Do not claim runtime feasibility without runtime evidence.
+- Do not claim the updated model is correct only because the document says so.
+- Do not retrain before checking simpler options, config fixes, thresholds, data quality, and version mismatch.
+- Do not recommend a heavier model unless the current baseline fails measured gates.
+- Separate confirmed facts from assumptions.
+- List missing evidence instead of guessing.</pre>
+    </section>
+
+    <section>
+      <h2>Decision Matrix</h2>
+      <table class="compact">
+        <thead>
+          <tr>
+            <th>Finding</th>
+            <th>Required Decision</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CPU baseline exists and all runtime gates pass</td>
+            <td class="green-text">KEEP_CPU_BASELINE</td>
+            <td>The current baseline is correct and supported by runtime evidence.</td>
+          </tr>
+          <tr>
+            <td>Current model is correct but slow or unstable within fixable limits</td>
+            <td class="amber-text">OPTIMIZE_CURRENT</td>
+            <td>Use tuning, quantization, batching, sampling, thresholds, or config optimization.</td>
+          </tr>
+          <tr>
+            <td>Model is too heavy for CPU/RAM/latency constraints</td>
+            <td class="red-text">SWITCH_TO_LIGHTER_MODEL</td>
+            <td>Use a smaller or cheaper model before scaling hardware.</td>
+          </tr>
+          <tr>
+            <td>Candidate model may be better, but proof is incomplete</td>
+            <td class="amber-text">A_B_TEST_GATED_MODEL</td>
+            <td>Compare candidate against baseline using labeled tests and runtime metrics.</td>
+          </tr>
+          <tr>
+            <td>Runtime, code, config, registry, labels, or reports are missing</td>
+            <td class="amber-text">NEED_DATA_BEFORE_DECISION</td>
+            <td>Do not approve model readiness until evidence is collected.</td>
+          </tr>
+          <tr>
+            <td>Training is required but evidence, data, labels, approval, or hardware are missing</td>
+            <td class="red-text">TRAINING_REQUIRED_BUT_BLOCKED</td>
+            <td>Training cannot begin responsibly yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Copy-Ready Combined Prompt</h2>
+      <pre>Use the following 3-prompt framework on my model project.
+
+Prompt 1 must create an evidence inventory from PRD/PRT, TAD, codebase, configs, old model, updated model, model registry, logs, metrics, and tests.
+
+Prompt 2 must audit correctness and runtime feasibility. It must compare PRD/PRT, TAD, code/config, model version, runtime logs, RAM, latency, FPS/throughput, labeled validation samples, and test reports. It must include:
+
+7.1 CPU_FEASIBILITY_VERDICT
+Overall: UNKNOWN runtime / PASS document-level CPU plan
+
+Reason:
+The documents define a correct CPU-first baseline, but runtime feasibility is not proven because code/config, FPS logs, RAM logs, latency logs, labeled clips, and test reports are not available.
+
+Current implementation checked: unknown
+
+Missing evidence:
+- Actual CPU model and RAM
+- Current model config from code
+- Runtime FPS
+- Peak RAM usage
+- Per-frame latency
+- 2-hour soak result
+- Labeled test clips
+- Validation/test report
+
+Prompt 3 must generate the update plan and choose exactly one final recommendation:
+- KEEP_CPU_BASELINE
+- OPTIMIZE_CURRENT
+- SWITCH_TO_LIGHTER_MODEL
+- A_B_TEST_GATED_MODEL
+- NEED_DATA_BEFORE_DECISION
+- TRAINING_REQUIRED_BUT_BLOCKED
+
+Do not claim runtime readiness without runtime evidence. Do not invent missing values. Separate confirmed facts from assumptions.</pre>
+    </section>
+  </main>
+</body>
+</html>
